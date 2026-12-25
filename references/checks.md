@@ -2,7 +2,11 @@
 
 Each item says what to establish and what counts as a pass. Commands are examples. On Windows, use PowerShell or Git Bash; on macOS, zsh or bash. Quote every path, since folders may contain spaces or accents. Limits marked * are starting values that still need testing on real projects.
 
-For any command: give it a time limit, and close its input so it can't sit waiting for a key press (`< /dev/null` in bash). Run anything over about two minutes in the background.
+For any command: give it a time limit, and make sure it can't sit waiting for a key press. The ffmpeg commands here use `-nostdin` for that, and work in bash, zsh and PowerShell. For other programs, add `< /dev/null` in bash or zsh, or put `$null |` in front in PowerShell. Run anything over about two minutes in the background.
+
+## Every computer is different
+
+Find out what this one has, and don't assume anything from an example here: not the system, program folder, graphics card, amount of memory, Blender version or user name. Replace everything in `<angle brackets>` with what you found. Write the results in `job.md` under "This computer", and check them again if the job moves to another computer.
 
 ## This computer
 
@@ -10,16 +14,37 @@ Do this before asking for references. If something is missing, offer to install 
 
 | Check | How | Pass |
 |---|---|---|
-| Blender installed | Run it with `--version`. Usual places: `C:\Program Files\Blender Foundation\Blender <version>\blender.exe`, `/Applications/Blender.app/Contents/MacOS/Blender`. Otherwise look on PATH or ask. | Prints a version |
+| Blender installed | Run it with `--version`. Usual places: `C:\Program Files\Blender Foundation\Blender <version>\blender.exe`, `/Applications/Blender.app/Contents/MacOS/Blender`. It may also come from the Microsoft Store, Steam or an unpacked ZIP, so look on PATH, then ask. | Prints a version |
 | MCP connected | Make one real read-only call: version, file path, object names. An open Blender window or an open port proves little. | Answers, and the version matches the one above |
 | Open scene safe | Look at the object names from that call. | Default scene, or the user has said what to do with it |
 | ffmpeg | Run `ffmpeg -version` and `ffprobe -version`. | Both answer |
-| Graphics card | Render one small Cycles frame in background Blender on the intended device. Listing a device doesn't prove it works. | Frame renders, and Blender's Cycles preferences, printed in the same run, show that card enabled |
+| Tools for the connector | Only if the connector is missing: Python, Git and uv, as in [install.md](install.md). | Each one answers when run |
+| Graphics card | Find the type with the code below, then render one small Cycles frame in background Blender. Listing a device doesn't prove it works. | Frame renders, and Blender's Cycles preferences, printed in the same run, show that card enabled |
 | Chosen renderer, if not Cycles | Its version supports this Blender, the license is active, and one small frame renders. See [renderers.md](renderers.md). | Frame renders with that engine named in the log. If not, use the automatic fallback |
 | Disk space | Check free space. Work out the real need later from the first test frames. | At least 5 GB free*, then 20% to spare before the final render* |
 | Project folder | Write and delete one small file there. On macOS, blocked folder access shows up here. | Works |
 
-A missing graphics card or a renderer that fails doesn't stop the job. Switch to the next one that works, as described in [renderers.md](renderers.md), and tell the user. Rendering on the processor is much slower, so give an estimate. If the computer also has a slower built-in graphics chip, enable only the separate card. `--factory-startup` turns both on. If MCP is down, ask the user to open Blender and start the MCP server from its add-on, then check again.
+A missing graphics card or a renderer that fails doesn't stop the job. Switch to the next one that works, as described in [renderers.md](renderers.md), and tell the user. Rendering on the processor is much slower, so give an estimate.
+
+**Find the graphics card.** Blender calls the types `OPTIX` and `CUDA` (NVIDIA), `HIP` (AMD), `ONEAPI` (Intel) and `METAL` (Apple). This turns on the best one it finds and returns its type and name, or `None` for the processor. Run it in the same Blender process as the test render:
+
+```python
+import bpy
+def graphics_card(skip=()):
+    """turn on the graphics card for Cycles; skip: names of slower built-in chips to leave off"""
+    p = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"):
+        try: p.compute_device_type = kind
+        except TypeError: continue
+        p.get_devices(); mine = [d for d in p.devices if d.type == kind and d.name not in skip]
+        for d in p.devices: d.use = d in mine
+        if mine: bpy.context.scene.cycles.device = "GPU"; return kind, [d.name for d in mine]
+    p.compute_device_type = "NONE"; bpy.context.scene.cycles.device = "CPU"; return None, []
+```
+
+If it lists a separate card and a slower built-in chip, run it again with the chip's name in `skip`. The final render command uses the choice saved in the user's Blender preferences, and `--factory-startup` turns both on. So leave that option out, and ask before changing the saved choice. If it finds nothing on a computer that has a card, the driver may be too old. Point the user to the card maker's own site.
+
+If MCP is down, ask the user to open Blender and start the MCP server from its add-on, then check again.
 
 ## Reference files
 
@@ -28,7 +53,7 @@ When the photos and videos arrive, decode each file fully, then open each photo 
 **Decode a photo or video completely.** Any output means it is damaged or unreadable:
 
 ```bash
-ffmpeg -v error -xerror -i "clip.mov" -map 0:v:0 -f null - < /dev/null
+ffmpeg -nostdin -v error -xerror -i "clip.mov" -map 0:v:0 -f null -
 ```
 
 For photos, leave out `-map 0:v:0`. iPhone HEIC photos are stored as tiles, and that option may read only one.
@@ -36,7 +61,7 @@ For photos, leave out `-map 0:v:0`. iPhone HEIC photos are stored as tiles, and 
 **Contact sheet of 20 evenly spaced frames** (replace 12.5 with the video length in seconds):
 
 ```bash
-ffmpeg -v error -i "clip.mov" -vf "fps=20/12.5,scale=400:-2,tile=5x4:padding=6:color=white" -frames:v 1 "sheet.jpg" < /dev/null
+ffmpeg -nostdin -v error -i "clip.mov" -vf "fps=20/12.5,scale=400:-2,tile=5x4:padding=6:color=white" -frames:v 1 "sheet.jpg"
 ```
 
 For a sheet of numbered stills, use `-framerate 1 -i "still_%02d.png"` and only the `tile` filter.
@@ -61,10 +86,10 @@ Work on copies and leave the user's originals alone.
 5. Render numbered frames, never straight to a video:
 
 ```bash
-"<blender>" -b "source.blend" --python-exit-code 3 -o "<folder>/frame_#####" -F PNG -s 1 -e 300 -a -- --cycles-device HIP
+"<blender>" -b "source.blend" --python-exit-code 3 -o "<folder>/frame_#####" -F PNG -s 1 -e 300 -a -- --cycles-device <DEVICE>
 ```
 
-`-s` and `-e` are both included, and must come before `-a`. Use `-f 150` for a single frame. This is for Cycles. For V-Ray and others, see `renderers.md`. The device is `OPTIX`, `CUDA`, `HIP`, `ONEAPI` or `METAL`. Bake cloth, fluid and other simulations before freezing, and bake again after any change to them. Set Overwrite off in the file before freezing it, so the same command resumes where it stopped.
+`-s` and `-e` are both included, and must come before `-a`. Use `-f 150` for a single frame. This is for Cycles. For V-Ray and others, see `renderers.md`. `<DEVICE>` is the type found for this computer. Use `CPU` if there is none. Choices: `OPTIX`, `CUDA`, `HIP`, `ONEAPI` or `METAL`. Bake cloth, fluid and other simulations before freezing, and bake again after any change to them. Set Overwrite off in the file before freezing it, so the same command resumes where it stopped.
 
 6. Start Blender directly as the background command, not inside another script. Write its process ID, folder and frame range in `job.md`. Look the ID up from the system, because the one a shell prints on Windows may not be Blender's:
 
@@ -97,7 +122,7 @@ Stopping the shell or background task, or letting a time limit end it, can leave
 Then encode, with the real frame rate and first frame number:
 
 ```bash
-ffmpeg -v error -framerate 30 -start_number 1 -i "frame_%05d.png" -c:v libx264 -crf 14 -preset slow -pix_fmt yuv420p -vf "scale=out_color_matrix=bt709:out_range=tv" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart "video.mp4" < /dev/null
+ffmpeg -nostdin -v error -framerate 30 -start_number 1 -i "frame_%05d.png" -c:v libx264 -crf 14 -preset slow -pix_fmt yuv420p -vf "scale=out_color_matrix=bt709:out_range=tv" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart "video.mp4"
 ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,nb_read_frames,duration -of default=nw=1 "video.mp4"
 ```
 

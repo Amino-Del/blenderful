@@ -10,7 +10,7 @@ Turn references of a real object into a detailed Blender model, and into whateve
 
 User's request: $ARGUMENTS
 
-This skill contains instructions only, no program files. Blender, its MCP connection and ffmpeg do the work. The commands in the reference files are examples: adapt them to the shell and system in use, and check the result instead of assuming success. Windows is tested. macOS is not, so say so if the user is on a Mac.
+This skill contains instructions only, no program files. Blender, its MCP connection and ffmpeg do the work. The commands in the reference files are examples: adapt them to the computer, system and shell in use, and check the result instead of assuming success. Detect paths, graphics card, memory and versions on each computer. Never copy them from an example. Parts of this skill were tested on Windows. Nothing was on macOS, so say so if the user is on a Mac.
 
 ## Order of work
 
@@ -126,7 +126,7 @@ Files go in `3d-models/<object>/` in the current project. Say so before asking. 
 
 Work through "This computer" in [references/checks.md](references/checks.md): Blender, a real MCP call, ffmpeg, graphics card and disk space. Finish the whole list so the user gets one complete report. Do this before asking for photos and videos, so nobody gathers files for a computer that can't do the job.
 
-**If Blender, ffmpeg, the connector or the chosen renderer is missing, offer to install it.** Say what it is, the version, the size and the official source, then wait for a yes. Follow [references/install.md](references/install.md), which has the steps for Windows and macOS, or [references/renderers.md](references/renderers.md) for V-Ray and other engines. Never install anything without that yes, and let the user answer administrator prompts and license questions. If they say no, or something else is broken, explain how to fix it, stop and wait. Don't start building.
+**If Blender, ffmpeg, the connector or the chosen renderer is missing, offer to install it.** Say what it is, the version, the size and the official source, then wait for a yes. Follow [references/install.md](references/install.md), which has the steps for Windows and macOS and says when Python is needed, or [references/renderers.md](references/renderers.md) for V-Ray and other engines. Never install anything without that yes, and let the user answer administrator prompts and license questions. After the yes, do the work for them, in plain words, and leave them only the clicks and passwords that must be theirs. If they say no, or something else is broken, explain how to fix it, stop and wait. Don't start building.
 
 **A renderer that fails is the exception.** Switch automatically to the next one that passes a test frame, following "automatic fallback" in [references/renderers.md](references/renderers.md), and tell the user what failed, what you switched to and what changes. The same goes for a failure later in the job.
 

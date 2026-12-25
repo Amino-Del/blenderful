@@ -37,7 +37,7 @@ Tested with Blender 5.3.1. Look up anything version-specific in the documentatio
 - Match text with the closest font, then compare letter by letter. For complex print, flatten a straight-on photo and use it as the texture:
 
 ```bash
-ffmpeg -v error -i "label.jpg" -vf "perspective=x0=TLx:y0=TLy:x1=TRx:y1=TRy:x2=BLx:y2=BLy:x3=BRx:y3=BRy:sense=source,scale=WIDTH:HEIGHT" -frames:v 1 "label.png" < /dev/null
+ffmpeg -nostdin -v error -i "label.jpg" -vf "perspective=x0=TLx:y0=TLy:x1=TRx:y1=TRy:x2=BLx:y2=BLy:x3=BRx:y3=BRy:sense=source,scale=WIDTH:HEIGHT" -frames:v 1 "label.png"
 ```
 
 The corner order is top-left, top-right, bottom-left, bottom-right.

@@ -95,7 +95,7 @@ New subagents each round, as many as the team table gives. Use the Explore type,
 
 **They are not perfectly blind.** Subagents can still receive background text, a tool list and skill descriptions that hint at a Blender project. In a test, one judge said it expected renders before opening a file. What stays hidden is which images are real, so the real photos and the known fake matter: a judge who calls everything rendered fails the check on real photos. Ask every judge what hinted at the answer, and mention it in the report. If a judge could tell which image was which from anything but the image, discard that verdict.
 
-**Stricter blinding, optional and not tested.** Claude Code can start a separate process without the user's instructions, skills or MCP servers. Ask the user first. Run it in the neutral image folder, and first ask it what it can see. It needs the command line to be signed in:
+**Stricter blinding, optional and not tested.** Claude Code can start a separate process without the user's instructions, skills or MCP servers. Ask the user first. Run it in the neutral image folder, and first ask it what it can see. It needs the command line to be signed in. In PowerShell, leave out `< /dev/null` and put `$null |` in front:
 
 ```bash
 claude -p "<judge prompt>" --safe-mode --tools Read --strict-mcp-config --no-session-persistence --system-prompt "You examine images carefully and answer the question asked." < /dev/null
@@ -124,7 +124,7 @@ Suggested split for five single-image judges: front, back with ports or hinge, s
 2. Give all images the same shape and pixel size, never enlarging one group only. Run every image through the same command, which also removes camera data:
 
 ```bash
-ffmpeg -v error -i "in.png" -map_metadata -1 -vf "scale=1200:900,noise=alls=3:allf=t" -q:v 3 "<random name>.jpg" < /dev/null
+ffmpeg -nostdin -v error -i "in.png" -map_metadata -1 -vf "scale=1200:900,noise=alls=3:allf=t" -q:v 3 "<random name>.jpg"
 ```
 
 3. Let the computer pick names and order, because your own choices aren't random: `openssl rand -hex 3` for names, `sort -R` for order (Git Bash or macOS), or `Get-Random` in PowerShell. Give each judge a different order.

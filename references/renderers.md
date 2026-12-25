@@ -26,11 +26,11 @@ When the chosen renderer doesn't work, switch to the next one that does and carr
 1. The same renderer on the processor, if it failed on the graphics card. For V-Ray, that means V-Ray instead of V-Ray GPU.
 2. Cycles on the graphics card.
 3. Cycles on the processor.
-4. Eevee.
+4. Eevee. In the background it needs a working graphics driver, and may fail on a computer without a screen.
 
 If the user named a second choice, try it before Cycles. On a Mac where V-Ray doesn't work, this normally ends at Cycles.
 
-**Every candidate must pass a test frame** at a small size, from the real scene, before you rely on it. Run this in background Blender on a copy of the Cycles version of the model, with the graphics card enabled first (Preferences > System, or `bpy.context.preferences.addons["cycles"].preferences`). It returns the first engine that makes a usable picture, and why the others didn't. Look at the picture too, because the check can't see wrong colors or missing textures.
+**Every candidate must pass a test frame** at a small size, from the real scene, before you rely on it. Run this in background Blender on a copy of the Cycles version of the model. Run `graphics_card()` from [checks.md](checks.md) first, in the same process. It returns the first engine that makes a usable picture, and why the others didn't. Look at the picture too, because the check can't see wrong colors or missing textures.
 
 ```python
 import bpy, os, numpy as np
@@ -123,12 +123,36 @@ Ask before anything is installed, as in [install.md](install.md). Then the user 
 2. Get the license on the [product page](https://www.chaos.com/vray/blender). This needs a Chaos account. The free edition also asks for a short survey.
 3. Download the build for their exact Blender version and system from Chaos. Don't use any other source.
 4. Run the installer, read the agreement and choose. The default, Cloud Licensing, needs an internet connection. The installer ends with two boxes about sending usage data, and one of them links it to their license. Point these out.
-5. In Blender, open Edit > Preferences > Add-ons, find **V-Ray For Blender** and turn it on. Sign in with the Chaos account in the browser page that opens.
+5. In Blender, open Edit > Preferences > Add-ons, find **V-Ray For Blender** and turn it on. Sign in as described below.
 6. In Render Properties, set Render Engine to **V-Ray**, then choose V-Ray or V-Ray GPU.
 
 Never ask for the Chaos password, and don't create the account, enter the phone number or buy anything for the user.
 
 **Check it:** render one small picture in the open window. With a trial or paid license, also render one frame in the background (below). Write the V-Ray version, license type and engine in `job.md`, but no account details.
+
+### Signing in with an open Blender window
+
+A Blender running in the background has no window, so it can't show V-Ray's sign-in prompt. Do the first sign-in in a normal Blender window, on the same computer and under the same user account that will render.
+
+1. Look for a Blender that is already open, and use it if the connector answers and `bpy.app.background` is `False`. Two open Blenders compete for the connector. Otherwise open one for the user, without `-b` and without `--factory-startup`, which leaves V-Ray out:
+
+   ```powershell
+   Start-Process "<blender>"
+   ```
+
+   ```bash
+   open -a Blender
+   ```
+
+   If no window appears, for example because Claude runs on a remote computer or in a restricted session, ask the user to open Blender from the Start menu or Applications.
+2. Tell them in plain words: "Blender is open. In a moment V-Ray will ask you to sign in. Click **Sign in**, and your web browser opens. Sign in to Chaos there, and tell me when it says it worked. I can't see your password, and please don't send it to me."
+3. If no prompt appears, turn on the V-Ray add-on in Preferences, set Render Engine to V-Ray, and start one small render in that window. Look for the prompt behind other windows too.
+4. When they say it's done, render one small picture in the same window. That shows the license works. The confirmation in the browser alone doesn't.
+5. With a trial or paid license, close Blender normally and render one frame in the background, with a time limit so a hidden prompt can't hang it. With the free edition, keep the window open and render there.
+
+**When to come back to the window:** the background test asks for a sign-in, reports a license problem or stops without a picture; the license has expired or been renewed; V-Ray was updated; or the job moved to another computer. Try the window once before you call it a failure and use the fallback. If the user is away, carry on with Cycles previews and ask when they return.
+
+**No screen at all,** such as a render server: Chaos says computers that can't sign in interactively should use its [License Server](https://documentation.chaos.com/space/LIC5/124524692), which the license holder sets up. If that isn't available, use the fallback. Cloud Licensing needs the internet to sign in, though Chaos says short outages don't interrupt work.
 
 ## V-Ray: from Cycles to V-Ray
 

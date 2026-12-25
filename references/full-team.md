@@ -53,7 +53,7 @@ mkdir "work/locks/render" && echo "<agent, task, start time>" > "work/locks/rend
 In PowerShell, use `New-Item -ItemType Directory "work/locks/render" -ErrorAction Stop`. Leave out `-p` and `-Force`, which hide the failure.
 
 - If it fails, do other work and try again later.
-- Start only with enough free memory: about 6 GB for a render and 3 GB for other heavy work*.
+- Start only with enough free memory: about 6 GB for a render and 3 GB for other heavy work*. On a computer with 8 GB or less, run one agent's Blender at a time.
 - Remove the folder when the job has ended, also after a failure.
 - Only the lead clears an abandoned claim, after confirming that its Blender process is gone.
 

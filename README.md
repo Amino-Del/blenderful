@@ -12,13 +12,13 @@ The folder is all Markdown, with no program files. Claude still writes Python wh
 |---|---|
 | Claude Code | Subagents are needed only for Full team, Lead with helpers and judges |
 | Blender | Tested with 5.3.1 only. The connector below needs 5.1 or newer, and Blender 5 on a Mac needs Apple silicon |
-| [Blender MCP](https://www.blender.org/lab/mcp-server/) | Blender Lab's add-on and server. It also needs Git and uv to set up |
+| [Blender MCP](https://www.blender.org/lab/mcp-server/) | Blender Lab's add-on and server. It also needs uv to set up, and uv brings its own Python if there is none |
 | ffmpeg and ffprobe | Must run from a terminal. Reading HDR phone video also needs the `zscale` filter |
 | Graphics card | Optional, but rendering takes much longer without one |
 | V-Ray or another renderer | Optional. V-Ray needs a Chaos account and license |
 | Free disk space | At least 5 GB |
 
-If Blender, ffmpeg or the connector is missing, Claude offers to install it from the official source and waits for your yes. You answer any administrator or license prompt yourself. The steps are in `references/install.md` if you'd rather do it by hand.
+You don't need to install Python yourself. If Blender, ffmpeg, the connector or something they need is missing, Claude offers to install it from the official source and waits for your yes. Then it does the work, on Windows or a Mac, and you only handle passwords, license questions and pop-ups. It finds your graphics card, folders and versions by itself. The steps are in `references/install.md` if you'd rather do it by hand.
 
 The Blender MCP can run any Python code inside Blender, so keep it on your own computer and save your open project before you start.
 
@@ -74,15 +74,15 @@ Files go in `3d-models/<object>/` in your project unless you choose another plac
 
 ## Limitations
 
-Everything so far was tested on one Windows 11 PC with Blender 5.3.1 and an AMD graphics card. Short test renders, stopping and resuming, spotting damaged reference files, and the mesh and movement checks all worked there.
+The skill is written for different computers, but everything so far was tested on one Windows 11 PC with Blender 5.3.1 and an AMD graphics card. NVIDIA, Intel and Apple graphics haven't been tried. Short test renders, stopping and resuming, spotting damaged reference files, and the mesh and movement checks all worked there.
 
 These haven't been tested:
 
 - a complete job from real photos, or a full set of final-quality pictures or video
 - the opening questions and judging choices in a real session
-- installing Blender, ffmpeg or the connector. The steps come from the official pages, but none of the commands has been run
+- installing anything: Blender, ffmpeg, Python, uv or the connector. The steps come from the official pages, but none of the install commands has been run on Windows or a Mac
 - the three judging team sizes
-- V-Ray or any other renderer, and full pictures in Eevee. The fallback was tested on a simple scene, with a made-up engine name standing in for the one that fails, not with a real V-Ray failure or on a Mac. The V-Ray guidance comes from Chaos's own pages, which don't agree on whether it can use the graphics part of a Mac
+- V-Ray or any other renderer, and full pictures in Eevee. Finding the graphics card and the fallback were tested on a simple scene, with a made-up engine name standing in for the one that fails, not with a real V-Ray failure or on a Mac. The V-Ray guidance comes from Chaos's own pages, which don't agree on whether it can use the graphics part of a Mac
 - matching the light and colors of a real photo. The calculation worked on a computer-made test photo
 - judging against similar objects found online
 - Full team with real agents. Only the file handling was tested, using separate Blender processes
@@ -101,7 +101,7 @@ Judges aren't fully blind, because some background text can reach them. In earli
 | File | Purpose |
 |---|---|
 | `SKILL.md` | The steps Claude follows |
-| `references/install.md` | Installing Blender, ffmpeg and the connector, with your permission |
+| `references/install.md` | Installing Blender, ffmpeg, Python and the connector, with your permission |
 | `references/presets.md` | What to ask for and watch, by type of object |
 | `references/outputs.md` | Kinds of results: what to ask, how to make and check them |
 | `references/modeling.md` | Choosing a method, rough model, mesh and movement checks |
