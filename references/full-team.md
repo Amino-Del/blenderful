@@ -31,6 +31,7 @@ Have three to five agents working at once*, fewer when memory is short or the lo
   reviews/<part>-v01-<reviewer>.md   that reviewer only
   joined/v01.blend           lead only
   work/locks/                one folder per heavy job in progress
+  work/jobs/                 state and logs of background jobs
 ```
 
 These rules stop agents overwriting each other:
@@ -44,7 +45,9 @@ These rules stop agents overwriting each other:
 
 ## One heavy job at a time
 
-Agents share one graphics card and one memory. Before a render or simulation, an agent claims the job by creating a folder. Creating a folder either succeeds or fails, so two agents can't both get it:
+Agents share one graphics card and one memory. Start renders, simulations and other heavy work with `blender_job.py run --heavy` from [helpers.md](helpers.md). It claims the slot, waits or says it is busy, and gives the slot back. More than one slot is allowed only after `measure` on this computer.
+
+Without the script, an agent claims the job by hand. Both ways use the same folder, so they respect each other. Creating a folder either succeeds or fails, so two agents can't both get it:
 
 ```bash
 mkdir "work/locks/render" && echo "<agent, task, start time>" > "work/locks/render/owner.txt"
@@ -65,7 +68,7 @@ Small modeling steps and tiny stills need no claim. Final video frames are rende
 
 **2. Agree on the facts.** You settle disagreements and write `spec.md`: the chosen version (one-to-one, cleaned up or both), agreed changes, wanted results, the renderer and its limits; units, axes, dimensions with confidence; a part list with owner, position and size; every place two parts meet, the gap, and which part owns that edge; material values; pivots, angles and timing; agreed guesses.
 
-**3. Rough model.** One agent, or you, builds the whole object and passes the table in [modeling.md](modeling.md). Nothing that depends on shape starts earlier. Meanwhile others can flatten labels, prepare matched photo crops and draft the studio. Once the rough model and cameras pass, one agent works out the light and base colors with [light-matching.md](light-matching.md), writes them to `analysis/light.md`, and repeats it when the shapes are final. Builders use those values and don't invent their own.
+**3. Rough model and sizes, together.** One agent works out the sizes with `size_check.py` while another, or you, builds the whole object from the tape lengths. Then correct the values and pass the sizing gate in [fast-workflow.md](fast-workflow.md) and the table in [modeling.md](modeling.md). Nothing that depends on shape starts earlier. Meanwhile others can flatten labels, prepare matched photo crops and draft the studio. Once the rough model and cameras pass, one agent works out the light and base colors with [light-matching.md](light-matching.md), writes them to `analysis/light.md`, and repeats it when the shapes are final. Builders use those values and don't invent their own.
 
 **4. Build parts, in parallel.** Each builder works to `spec.md`, checks its own part and writes a handoff note.
 
@@ -83,13 +86,13 @@ Compare object names and counts with the handoff notes. A name ending in `.001` 
 
 **7. Review the whole, in parallel.** Three fresh reviewers with different jobs, all on the same joined version:
 
-- *Shape and fit:* measurements, gaps, collisions, movement, every side.
+- *Shape and fit:* the matched views from `matched_views.py`, measurements, gaps, collisions, movement, every side.
 - *Appearance:* the matched comparison in [judging.md](judging.md), covering color, texture, text and light, part by part.
 - *Technical:* missing textures, names, hidden objects, whether the file opens on its own, and whether it can produce every result the user chose.
 
 Remove duplicates, check each finding against the references, and send it to the part's owner. Reject findings that are wrong and note why. Review again whatever changed, plus the parts that touch it.
 
-**8. Judging, only if chosen.** Run the team size and methods the user picked in [judging.md](judging.md). The builder of a part can be its fixer, which keeps the file rules above. Fixers count toward the team size, and each fix is a new version that you join. Reviewers know the project, so they never act as judges and their findings never count in a judging result.
+**8. Judging, only if chosen,** and after the main result exists. Run the team size and methods the user picked in [judging.md](judging.md). The builder of a part can be its fixer, which keeps the file rules above. Fixers count toward the team size, and each fix is a new version that you join. Reviewers know the project, so they never act as judges and their findings never count in a judging result.
 
 **9. Render and deliver.** One agent who didn't render goes through the delivery list in [checks.md](checks.md) on the finished files.
 
@@ -101,13 +104,15 @@ Check the files before changing a state. An agent's message that it has finished
 
 If an agent fails, stops or runs out of usage, keep its last published version and give the task to a new agent or do it yourself. If subagents aren't available at all, tell the user and offer another mode.
 
+Give each agent the effort level from [fast-workflow.md](fast-workflow.md).
+
 ## Brief for a builder
 
 > Build one part: [part]. Goal: [what it should look like and where it is seen].
 > Read: `spec.md` version [n], `references/modeling.md`, `references/blender-notes.md`, and these images: [files].
 > Write only in `parts/[part]/`. Everything else is read-only, because others are working on it.
 > Use Blender at [full path] in the background on your own file. Don't call any Blender MCP tool or touch an open Blender window. No downloads or installs.
-> Claim `work/locks/render` before any heavy job. Stop any process you started before you finish.
+> Start heavy jobs only with [full path]/scripts/blender_job.py run --heavy. If it answers with exit code 6, do other work and try again later. Stop any process you started before you finish.
 > Version: [one-to-one or cleaned up]. Agreed changes: [list or none]. Cleaned up means the same detail without wear, never simpler.
 > Compare your part with the photos from every side that shows it, and run the mesh check.
 > Save `v01.blend`, then `v01.md` with: spec version, object names, size, checks and their results, known faults, guesses, and anything in the spec that looks wrong.

@@ -125,7 +125,7 @@ winget install --id Gyan.FFmpeg --exact --source winget
 brew install ffmpeg
 ```
 
-The second line is for a Mac with Homebrew. Without it, offer Homebrew as described above, or let the user follow the macOS link on <https://ffmpeg.org/download.html>. Afterward, `ffmpeg -version` and `ffprobe -version` must both answer in a new terminal.
+The second line is for a Mac with Homebrew. That version has no `zscale` or `drawtext` filter. The helper scripts don't need them. If HDR video must be converted for its color, offer `brew install ffmpeg-full`. Homebrew keeps it out of PATH, so use the full path it prints. Without it, offer Homebrew as described above, or let the user follow the macOS link on <https://ffmpeg.org/download.html>. Afterward, `ffmpeg -version` and `ffprobe -version` must both answer in a new terminal.
 
 ## 3. The Blender connector
 

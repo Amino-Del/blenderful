@@ -4,7 +4,7 @@ Judges look for what gives the model away, and fixers correct it. Tell the user 
 
 ## How to judge
 
-Only when the user wants judging, ask these in one short `AskUserQuestion` call. Leave out any option or question that doesn't fit or is already answered.
+Ask these only when the user wants judging. They belong in the one opening message in [intake.md](intake.md). If they come up later, use one short `AskUserQuestion` call. Leave out any option or question that doesn't fit or is already answered.
 
 **"How big should the judging team be?"** (header `Team size`)
 

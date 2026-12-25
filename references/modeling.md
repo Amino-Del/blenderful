@@ -21,6 +21,8 @@ If two methods fit, take the one where a wrong measurement can be fixed by chang
 
 ## 2. Rough model of the whole object first
 
+Start it while the sizes are still being worked out, and keep every size as a named value. [fast-workflow.md](fast-workflow.md) says when detail may begin.
+
 1. Make every main part as a simple solid at its measured size and position. No rounding, holes or materials.
 2. Put moving parts on their real pivot now and open them once. A wrong hinge changes the shapes around it.
 3. Compare every view that has a reference. Write a table: feature, size in the reference, size in the model, difference.

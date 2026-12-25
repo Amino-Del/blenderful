@@ -10,7 +10,7 @@ Find out what this one has, and don't assume anything from an example here: not 
 
 ## This computer
 
-Do this before asking for references. If something is missing, offer to install it with [install.md](install.md).
+Do this before the opening message, so it can ask for everything at once. Only look, and change nothing yet. The two checks that render or write a file can wait until the user has answered. If something is missing, offer to install it with [install.md](install.md).
 
 | Check | How | Pass |
 |---|---|---|
@@ -22,7 +22,8 @@ Do this before asking for references. If something is missing, offer to install 
 | Graphics card | Find the type with the code below, then render one small Cycles frame in background Blender. Listing a device doesn't prove it works. | Frame renders, and Blender's Cycles preferences, printed in the same run, show that card enabled |
 | Chosen renderer, if not Cycles | Its version supports this Blender, the license is active, and one small frame renders. See [renderers.md](renderers.md). | Frame renders with that engine named in the log. If not, use the automatic fallback |
 | Disk space | Check free space. Work out the real need later from the first test frames. | At least 5 GB free*, then 20% to spare before the final render* |
-| Project folder | Write and delete one small file there. On macOS, blocked folder access shows up here. | Works |
+| Project folder | Write and delete one small file there. On macOS, blocked folder access shows up here. | Works, and the folder isn't synced (see [intake.md](intake.md)) |
+| Helper scripts | Run the self-test in [helpers.md](helpers.md) once on this computer. | All pass, or the written steps are used for the one that fails |
 
 A missing graphics card or a renderer that fails doesn't stop the job. Switch to the next one that works, as described in [renderers.md](renderers.md), and tell the user. Rendering on the processor is much slower, so give an estimate.
 
@@ -58,7 +59,9 @@ ffmpeg -nostdin -v error -xerror -i "clip.mov" -map 0:v:0 -f null -
 
 For photos, leave out `-map 0:v:0`. iPhone HEIC photos are stored as tiles, and that option may read only one.
 
-**Contact sheet of 20 evenly spaced frames** (replace 12.5 with the video length in seconds):
+**Then index each video completely** with `video_index.py` from [helpers.md](helpers.md), and look at every sheet. Evenly spaced frames miss short looks: in a simulated test, 20 of them caught 5 of 24 views that lasted half a second or less.
+
+**Contact sheet of 20 evenly spaced frames,** for a first glance at the right object only (replace 12.5 with the video length in seconds):
 
 ```bash
 ffmpeg -nostdin -v error -i "clip.mov" -vf "fps=20/12.5,scale=400:-2,tile=5x4:padding=6:color=white" -frames:v 1 "sheet.jpg"
@@ -68,7 +71,7 @@ For a sheet of numbered stills, use `-framerate 1 -i "still_%02d.png"` and only 
 
 Then save full-size frames for the useful moments (`-ss <seconds> -i clip.mov -frames:v 1`), picking sharp ones.
 
-**Phone files.** If a HEIC photo won't open, convert a copy with ffmpeg, or `sips -s format png` on macOS. If `ffprobe` shows `color_transfer` as `arib-std-b67` or `smpte2084`, the video is HDR and plain frames look washed out. Convert before judging color, if this ffmpeg has the `zscale` filter:
+**Phone files.** If a HEIC photo won't open, convert a copy with ffmpeg, or `sips -s format png` on macOS. If `ffprobe` shows `color_transfer` as `arib-std-b67` or `smpte2084`, the video is HDR and plain frames look washed out. Convert before judging color, if this ffmpeg has the `zscale` filter. Homebrew's standard ffmpeg doesn't, so judge color from photos there, or offer its fuller version as described in [install.md](install.md):
 
 ```bash
 -vf "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
@@ -81,7 +84,7 @@ Work on copies and leave the user's originals alone.
 1. Render one frame, then the hardest frame (closest zoom, or glass), then a short low-resolution clip. Look at them.
 2. Estimate the total from those frames and tell the user. Update the estimate as frames finish.
 3. **Freeze it.** Copy the `.blend` to `work/render_<date-time>/source.blend` and render that copy. New settings or a changed model get a new folder, so old images can't be mistaken for new ones.
-4. Run one heavy job at a time. Two heavy Blender renders together were slower than one.
+4. Run one heavy job at a time. Two heavy Blender renders together were slower than one on the test computer. `blender_job.py` in [helpers.md](helpers.md) keeps to this, resumes after a break, and can measure whether this computer handles more.
    If the user wants renders only at certain hours, agree on the hours, stop at the end of each period, and resume with the same command.
 5. Render numbered frames, never straight to a video:
 
@@ -91,7 +94,7 @@ Work on copies and leave the user's originals alone.
 
 `-s` and `-e` are both included, and must come before `-a`. Use `-f 150` for a single frame. This is for Cycles. For V-Ray and others, see `renderers.md`. `<DEVICE>` is the type found for this computer. Use `CPU` if there is none. Choices: `OPTIX`, `CUDA`, `HIP`, `ONEAPI` or `METAL`. Bake cloth, fluid and other simulations before freezing, and bake again after any change to them. Set Overwrite off in the file before freezing it, so the same command resumes where it stopped.
 
-6. Start Blender directly as the background command, not inside another script. Write its process ID, folder and frame range in `job.md`. Look the ID up from the system, because the one a shell prints on Windows may not be Blender's:
+6. Start it through `blender_job.py`, which keeps the process ID, log and state. Without it, start Blender directly as the background command, not inside another script. Write its process ID, folder and frame range in `job.md`. Look the ID up from the system, because the one a shell prints on Windows may not be Blender's:
 
 ```powershell
 Get-CimInstance Win32_Process -Filter "Name='blender.exe'" | Select-Object ProcessId, CommandLine
@@ -105,6 +108,8 @@ On macOS: `pgrep -fl source.blend`. Pick the one whose command names your frozen
 ## Stopping a job
 
 Stopping the shell or background task, or letting a time limit end it, can leave Blender running and holding the graphics card.
+
+If `blender_job.py` started it, use its `stop`. Otherwise:
 
 1. Find Blender by the process ID in `job.md`, and confirm its command line names your frozen file. The user's own Blender window is also called blender, so never stop by name.
 2. Stop that ID (`Stop-Process -Id <ID>` or `kill <ID>`).

@@ -58,11 +58,11 @@ Side photos alone can't fix width. Include front, back, top or bottom. Sharp vid
 
 Loose parts can sit slightly differently in each photo. Turn or slide the part for that photo's comparison, and don't build the tilt into its shape.
 
-When size matters and there are three or more good photos, solve the cameras together with a short calculation in Blender's Python, which includes NumPy.
+When size matters and there are three or more good photos, solve the cameras together with `size_check.py` from [helpers.md](helpers.md). It also gives each size a state. If it can't be used, write a short calculation in Blender's Python, which includes NumPy. These rules hold for both:
 
 1. Mark each important point in three or more photos. Each mark gives 2 measurements. Unknowns are 6 per photo, 3 per point and 1 for a shared lens, minus 7. Aim for 1.5 times as many measurements as unknowns*.
-2. Remove the worst mark if it is more than six times the median error*, solve again, and repeat. Look at each removed mark in the photo.
-3. Compare a second real length that the solve did not use. Within 1%* passes. A low fit error alone does not: in tests, a good-looking fit was sometimes badly wrong. Without a second length, call the sizes estimated.
+2. Keep photos with different zoom or lenses in separate groups, and include a term for lens bending. Remove the worst mark if it is more than six times the median error*, solve again, and repeat. Look at each removed mark in the photo.
+3. Compare a second real length that the solve did not use. Within 1%* passes, if it runs in another direction. A low fit error alone does not: in tests, a good-looking fit was sometimes badly wrong, mostly with photos from only one side. Without a second length, call the sizes estimated.
 
 With one photo, say that depth is a guess.
 

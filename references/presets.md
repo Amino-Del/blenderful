@@ -72,7 +72,7 @@ Shoes, bags, plush, clothing.
 
 ## Large
 
-Furniture, appliances, vehicles.
+Furniture, appliances, vehicles. For furniture, also read [furniture.md](furniture.md).
 
 - **Ask for:** a slow walk-around, each side from far back, details, and overall height, width and depth.
 - **Watch:** phone lenses distort nearby large objects, so trust measurements over how it looks.
