@@ -1,6 +1,8 @@
 # Presets
 
-Pick the closest one, or combine two (a printed box that opens is **Opens** plus **Printed**). If nothing fits, start from **Simple**. The **Video** lines are examples for a ten-second video with close-ups. Use them only if the user chose that kind of video, and scale them to the agreed length. Other results are in [outputs.md](outputs.md).
+The **Ask for** lines are the shot list. They go into `WHAT TO PUT HERE.txt` with `project.py new --shots`, shortened to one line in the Photos and Video upload questions. Never paste them into the chat. Questions inside them are answered by the study agents or by a labeled guess, except those in [intake.md](intake.md).
+
+Pick the closest one, or combine two (a printed box that opens is **Opens** plus **Printed**). If nothing fits, start from **Simple**. The **Video** lines are for a video with close-ups and were written for ten seconds. Use them only if the user chose that kind of video, and shorten every part to 80%, because videos last 8 seconds. Other results are in [outputs.md](outputs.md).
 
 Contents: Simple, Opens, Moving parts, Lights, Screen, Printed, Clear or shiny, Soft, Large, Scene, Character or stylized, Game or print, No references
 
@@ -86,7 +88,7 @@ Landscapes, rooms, streets.
 - **Order:** camera path first, then big shapes in plain gray, then light and sky, then detail. Check the gray version from the start, middle and end of the path before adding detail.
 - **Watch:** build near, middle and far layers and put detail only where the camera gets close. Use linked copies or geometry-node instances for trees, rocks and grass. Set the camera's far clip beyond the furthest object. Keep the scene within a few kilometers of the origin.
 - **Video:** follow the reference path. The white studio and turntable don't apply.
-- **Judging:** compare the skyline and main shapes first, then light, then surfaces.
+- **Realism test:** compare the skyline and main shapes first, then light, then surfaces.
 
 ## Character or stylized
 
@@ -104,4 +106,4 @@ Landscapes, rooms, streets.
 
 - **Ask for:** a sketch, rough size, similar products, colors, materials, and what must be true about it.
 - **Watch:** research how such things are made, and confirm a plain rough model before detailing.
-- **Judging:** realism criticism only, with no real-or-rendered claims.
+- **Realism test:** the realism review only, because there is no real object to compare with.

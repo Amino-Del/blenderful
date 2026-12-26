@@ -10,7 +10,7 @@ Find out what this one has, and don't assume anything from an example here: not 
 
 ## This computer
 
-Do this before the opening message, so it can ask for everything at once. Only look, and change nothing yet. The two checks that render or write a file can wait until the user has answered. If something is missing, offer to install it with [install.md](install.md).
+Start this in the background with the first question, and only look. Change nothing. The two test renders belong to the Studio agent, after the start. If something is missing, send the install call in [intake.md](intake.md).
 
 | Check | How | Pass |
 |---|---|---|
@@ -23,7 +23,6 @@ Do this before the opening message, so it can ask for everything at once. Only l
 | Chosen renderer, if not Cycles | Its version supports this Blender, the license is active, and one small frame renders. See [renderers.md](renderers.md). | Frame renders with that engine named in the log. If not, use the automatic fallback |
 | Disk space | Check free space. Work out the real need later from the first test frames. | At least 5 GB free*, then 20% to spare before the final render* |
 | Project folder | Write and delete one small file there. On macOS, blocked folder access shows up here. | Works, and the folder isn't synced (see [intake.md](intake.md)) |
-| Helper scripts | Run the self-test in [helpers.md](helpers.md) once on this computer. | All pass, or the written steps are used for the one that fails |
 
 A missing graphics card or a renderer that fails doesn't stop the job. Switch to the next one that works, as described in [renderers.md](renderers.md), and tell the user. Rendering on the processor is much slower, so give an estimate.
 
@@ -84,7 +83,7 @@ Work on copies and leave the user's originals alone.
 1. Render one frame, then the hardest frame (closest zoom, or glass), then a short low-resolution clip. Look at them.
 2. Estimate the total from those frames and tell the user. Update the estimate as frames finish.
 3. **Freeze it.** Copy the `.blend` to `work/render_<date-time>/source.blend` and render that copy. New settings or a changed model get a new folder, so old images can't be mistaken for new ones.
-4. Run one heavy job at a time. Two heavy Blender renders together were slower than one on the test computer. `blender_job.py` in [helpers.md](helpers.md) keeps to this, resumes after a break, and can measure whether this computer handles more.
+4. Run one heavy job at a time. Two heavy Blender renders together were slower than one on the test computer. `blender_job.py` in [helpers.md](helpers.md) keeps to this and resumes after a break.
    If the user wants renders only at certain hours, agree on the hours, stop at the end of each period, and resume with the same command.
 5. Render numbered frames, never straight to a video:
 
@@ -133,6 +132,7 @@ ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,he
 
 ## Delivery
 
+- The scale gate says PASS for the delivered model, and the report gives its numbers.
 - Every result the user chose exists, under a clear name, in the agreed size, with the agreed background.
 - Still pictures show the side their name says, and all have the same scale.
 - A video has the expected length and frame count. A looping one has no jump from the last frame to the first.

@@ -1,27 +1,24 @@
 # Final results
 
-What to ask, make and check for each kind of result. The user can pick several, or describe something that isn't listed. The Blender file is always included.
+What to make and check for each kind of result. The questions are in [intake.md](intake.md), and nothing else is asked. The Blender file is always included.
 
-Ask only the questions for the results they picked, in one message, and offer to choose the rest yourself. Write the answers in `job.md`.
-
-| Result | Ask |
+| Result | Always |
 |---|---|
-| Pictures of every side | Any extra angles or close-ups? Any needed size or shape, such as square? |
-| Video going around it | How long, and wide or upright? Should it loop? |
-| Video with close-ups or movement | Which details or movements, how long, and wide or upright? |
-| Matching picture | Which photo should it match? |
-| Cut-out pictures | Transparent or plain color? Any needed size? |
-| Exploded view | Still or animated? Real inner parts, or only the outer ones they can show? |
-| Spinning view for a website | How many pictures (24 to 36 is usual), and what size? |
-| Game, website or AR file | Which program or site, which file type, any size limit? |
-| 3D print file | Printer, material and size? For show, or must it hold a load? |
-| Editing file only | What will they change, and in which program? |
+| Pictures of every side | Eight views, 2400 x 2400 PNG |
+| Video going around it | 8 seconds, one turn, shape and loop as picked |
+| Video with close-ups or movement | 8 seconds, every movement the object has, then the details that matter most |
+| Matching picture | The sharpest front three-quarter photo, unless they named another |
+| Cut-out pictures | Transparent PNG, same views and size |
+| Exploded view | Still, only parts that can be seen in the photos |
+| Spinning view for a website | 36 pictures, 1200 x 1200 |
+| Game, website or AR file | GLB, plus USDZ for Apple AR, unless they named a type |
+| 3D print file | 3MF in millimeters |
 
-**If they say "you choose",** suggest one that fits the object and why, in a sentence. Something that opens or moves suits a video of that movement. A plain object suits pictures of every side. With no hint at all, make the pictures of every side and offer a video afterward.
+Sizes, frame rate and samples go down only as `project.py fit` says.
 
 ## Pictures of every side
 
-- Eight pictures: front, back, left, right, top, bottom, and two three-quarter views from opposite corners. For something that opens, add the open state. Add the close-ups they asked for.
+- Eight pictures: front, back, left, right, top, bottom, and two three-quarter views from opposite corners. For something that opens, add the open state. Add close-ups they named.
 - Use the same distance, lens and size for all, so the pictures can be compared. A lens of 85 mm or longer keeps the sides straight.
 - Leave the lights of the plain studio where they are. In a test they lit front, back, left and right almost equally, the top a little brighter and the bottom a little darker. With other lighting, compare the sides first.
 - Hide the floor for the bottom view. Check which way up its text should be.
@@ -30,11 +27,11 @@ Ask only the questions for the results they picked, in one message, and offer to
 
 ## Video going around it
 
-One steady turn, with no zooms. Use the orbit in [studio.md](studio.md) for the whole length. Around 8 to 12 seconds is comfortable for a full turn. To loop, keep the speed constant, skip the easing, and end one step before the first frame. The orbit doesn't show the underside, so offer a second, lower turn or a still if the underside matters.
+One steady turn, with no zooms. Use the orbit in [studio.md](studio.md) for the whole length. It lasts 8 seconds. To loop, keep the speed constant, skip the easing, and end one step before the first frame. The orbit doesn't show the underside, so add a still of it.
 
 ## Video with close-ups or movement
 
-Use the full camera path in [studio.md](studio.md) and the timings in [presets.md](presets.md), scaled to the agreed length. Show only the details and movements they chose. If too much is packed in, suggest a longer video or fewer stops.
+Use the full camera path in [studio.md](studio.md) and the timings in [presets.md](presets.md), shortened to 8 seconds. If too much is packed in, use fewer stops and offer a longer video after delivery.
 
 ## Matching picture
 
@@ -52,4 +49,4 @@ Turn on Film Transparent, hide the floor, and save PNG with alpha. Look at the e
 
 ## Every result
 
-Make one quick, small version of each picture or video and show it before the final render. Changing the plan is cheap at that point. Then follow [checks.md](checks.md).
+Make one quick, small version of each picture or video and look at it before the final render. Show it to the user, but don't wait for an answer. Changing the plan is cheap at that point. Then follow [checks.md](checks.md).

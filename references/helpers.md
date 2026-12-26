@@ -1,8 +1,8 @@
 # Helper scripts
 
-Six small Python files in `scripts/`, next to `SKILL.md`. They save time on work that is the same in every project. All of them can be read before use. They use no network, install nothing and never change photos, videos or a `.blend` you give them.
+Seven small Python files in `scripts/`, next to `SKILL.md`. They do the work that is the same in every project, and `project.py` keeps the fixed rules. All of them can be read before use. They use no network, install nothing and never change photos, videos or a `.blend` you give them.
 
-**They are new and haven't been run yet in this form.** Run the self-test once on each computer before relying on them, and tell the user what failed. The skill also works without them: each section below ends with what to do instead.
+**They are new and haven't been run yet in this form.** The skill also works without them: each section ends with what to do instead. If one fails during a job, use that at once. Don't debug it, and don't run the self-test during a job.
 
 ## Which Python
 
@@ -22,16 +22,70 @@ Each script ends with one line of JSON and an exit code. Read both.
 | 2 | Bad input. The message says what |
 | 3 | ffmpeg or Blender not found |
 | 4 | File unreadable |
-| 5 | Incomplete, or sizes not established |
+| 5 | Incomplete, sizes not established, gate not passed, or over time |
 | 6 | Busy, or already running |
 
+## Project steps
+
+```bash
+"<python>" "<skill>/scripts/project.py" new --object "<object>" --shots "<shot list from presets.md, lines separated by \n>"
+"<python>" "<skill>/scripts/project.py" start --project "<project>" --mode full --photos --video
+"<python>" "<skill>/scripts/project.py" wave --project "<project>" --number 1 --agents 8
+"<python>" "<skill>/scripts/project.py" stage --project "<project>" gate
+"<python>" "<skill>/scripts/project.py" check --project "<project>"
+"<python>" "<skill>/scripts/project.py" gate --project "<project>"
+"<python>" "<skill>/scripts/project.py" fit --project "<project>" --seconds 4.2 --stills 8 --video-seconds 8
+```
+
+- **`new`** makes a new folder in `3d-models` in the user's home folder and opens `refs` on the screen. It never reuses a folder.
+- **`start`** has the modes `full`, `helpers` and `solo`. `--photos` and `--video` say what the user promised, and it refuses if that isn't in `refs`. `--no-references` is only for a user who has nothing. Earlier work starts with `--resume-at <stage>`, which puts an old clock aside. Use that only when the user asked to continue a project, never to get more time.
+- **`wave`** refuses too few agents: 8 then 8 in Full team, 4 then 3 in Lead with helpers. Pairs comes on top. `--fewer-because "<reason>"` is only for an object that can't be split further.
+- **`stage`** refuses to go on without the waves and without the gate.
+- **`check`** says how many minutes are left, and what to do now.
+- **`fit`** needs the seconds of one 1920 x 1080 frame at 48 samples from `work/render_test.json`. Its answer is an estimate. Compare it with the first real frames.
+
+The script can refuse a wrong step. It can't force anyone to ask it, and it can't count agents itself, so run it at every stage and give it the true numbers.
+
+**Instead:** make the same folders by hand, write the start time and each stage in `job.md`, and keep to the minutes in [schedule.md](schedule.md).
+
+## Scale gate
+
+The Gate agent writes `work/gate.json` with what it measured in the model:
+
+```json
+{
+  "overall": [
+    {"name": "height", "reference_mm": 825, "model_mm": 822.4},
+    {"name": "width", "reference_mm": 444, "model_mm": 445.1},
+    {"name": "depth", "reference_mm": 460, "model_mm": 458.0}
+  ],
+  "features": [
+    {"name": "seat front left corner", "part": "seat", "reference_mm": [220, -210, 450], "model_mm": [221, -208, 449]}
+  ],
+  "second_length": {"name": "back rail", "reference_mm": 441, "model_mm": 442.5},
+  "exceptions": []
+}
+```
+
+This shows the form only. List every main feature. An exception looks like `{"name": "seat front left corner", "reason": "hidden behind the cushion in every photo"}`.
+
+| Answer | Meaning |
+|---|---|
+| PASS | Every overall size is within 1%, every main feature within 2% of the longest side, and the second length within 1% |
+| PARTIAL | Only features fail. Parts in `may_start` go on, the others are corrected and measured again |
+| FAIL | An overall size or the second length fails, or every part has a failing feature. Nothing starts |
+
+**Instead:** calculate the same three limits by hand for every line, and write the numbers and the result in `job.md`.
+
 ## Self-test
+
+Only when the user asks for it, and never during a job:
 
 ```bash
 "<python>" "<skill>/scripts/self_test.py" --work "<new empty folder>" --blender "<blender>"
 ```
 
-It makes its own clip, marks and Blender files, and prints PASS or FAIL for each check. If one script fails, use its "instead" steps and keep the others. Write the result in `job.md`. It proves nothing about real photos.
+It makes its own clip, marks and Blender files, and prints PASS or FAIL for each check. It doesn't cover `project.py`, and proves nothing about real photos.
 
 ## Video index
 
@@ -42,6 +96,7 @@ It makes its own clip, marks and Blender files, and prints PASS or FAIL for each
 It writes `sheet_01.jpg` and so on, each frame with its time, and `index.json`. Look at every sheet, then fill in `view` and `surfaces` in a copy of the JSON or in `analysis.md`.
 
 - Exit 5 means some frames weren't decoded. Use what is there, but never call a surface missing.
+- Each surface gets a state: `clear`, `weak`, `not found yet` or `missing`. `missing` needs all four: exit code 0, every sheet looked at, a full-size search around the nearest times found nothing, and the rough model doesn't predict the surface in any solved view.
 - `"coarse": true` means a long or busy clip was grouped roughly. Run it again in a new folder with a higher `--max-shown`.
 - `"hdr": true` means tile colors look washed out. Judge color from photos.
 
@@ -86,7 +141,17 @@ This shows the form only. A real file needs about 12 points, each marked in thre
 "<python>" "<skill>/scripts/size_check.py" --marks "<project>/work/marks.json" --out "<project>/work/sizes"
 ```
 
-Read the state of each size in `sizes.json`, and follow `advice` when one isn't checked. `points_mm` holds solved positions to build on. The states are explained in [fast-workflow.md](fast-workflow.md). Fix wrong marks by looking at the photo again. Never move a mark only to make the fit better.
+Read the state of each size in `sizes.json`, and follow `advice` when one isn't checked. `points_mm` holds solved positions to build on.
+
+| State | Meaning |
+|---|---|
+| `checked` | Marks agree, a second tape in another direction agrees within 1%, the predicted range is 0.6% or less, and no single photo changes it much |
+| `estimated` with a range | One tape only, or a wider range |
+| `not established` | No solution, marks or tapes disagree, or the range is above 3% |
+
+A state says how far a size can be trusted. It never replaces or loosens the scale gate. If every tape is off by the same share, nothing notices.
+
+Fix wrong marks by looking at the photo again. Never move a mark only to make the fit better.
 
 **Instead:** build from the tape lengths, set one camera at a time as in [blender-notes.md](blender-notes.md), and call the other sizes estimated.
 
@@ -124,10 +189,6 @@ A numbered render, which fills only the gaps when it is started again:
 - After a stop, open the newest frame. It can be half written, and then it must be removed before you resume.
 - With `--keep-old`, the script can't tell old frames from new ones. A changed model needs a new folder.
 
-How many heavy jobs at once make sense here, with a small test frame:
-
-```bash
-"<python>" "<skill>/scripts/blender_job.py" measure --project "<project>" --blender "<blender>" -- "<test.blend>" -o "<project>/work/measure_{n}_#" -F PNG -f 1
-```
+One heavy job at a time is the rule during a job. `measure` can test outside a job whether this computer handles more.
 
 **Instead:** use the steps in [checks.md](checks.md), "Before and during a long render" and "Stopping a job".

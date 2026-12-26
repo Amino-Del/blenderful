@@ -21,12 +21,12 @@ If two methods fit, take the one where a wrong measurement can be fixed by chang
 
 ## 2. Rough model of the whole object first
 
-Start it while the sizes are still being worked out, and keep every size as a named value. [fast-workflow.md](fast-workflow.md) says when detail may begin.
+Start it while the sizes are still being worked out, and keep every size as a named value.
 
 1. Make every main part as a simple solid at its measured size and position. No rounding, holes or materials.
 2. Put moving parts on their real pivot now and open them once. A wrong hinge changes the shapes around it.
 3. Compare every view that has a reference. Write a table: feature, size in the reference, size in the model, difference.
-4. Go on when the overall sizes are within 1%* and the position of every main feature is within 2%* of the object's longest side, or the gap is explained by a weak reference.
+4. **Scale gate.** Go on only when the overall sizes are within 1%*, the position of every main feature is within 2%* of the object's longest side, and a second measured length is within 1%*. The Gate agent measures and `project.py gate` decides. A gap explained by a weak reference is written in `exceptions` with the photo and the reason.
 
 Outline overlap can't replace the table. It barely changes for a part 3% too wide, and it can't see a missing hole.
 

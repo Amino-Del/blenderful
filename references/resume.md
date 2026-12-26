@@ -1,62 +1,59 @@
 # Continue an existing project
 
-Read this when the user wants to go on with earlier work, or when the project folder already has files. It also moves a project that was started with an older version of this skill to the current rules. The aim is to keep everything that is still valid and repeat only what isn't. **Don't restart, and don't ask the opening questions again.**
+For work that already exists, also from an older version of this skill, such as a half-finished chair on a Mac. **Keep everything that is still valid. Never restart, and never ask the opening questions again.** All ten hard rules apply here too: agents do the work and you direct.
 
-## 1. Find it, and change nothing yet
+Resumed work stays in its own project folder. Only new objects get a new folder.
 
-- Ask for the project folder only if you can't find it from the user's words, this session or `3d-models`.
-- Read `job.md`, then `analysis.md`, `spec.md`, handoff notes and reviews, if they exist. If there is no `job.md`, piece the story together from the files and dates, and say so.
-- Look for work still running: `blender_job.py status`, process IDs in `job.md`, and an open Blender. A running render is left alone. An open scene may hold unsaved work, so follow "Protect the open scene" in `SKILL.md`.
-- Another Claude session may be working in the folder. If files changed in the last few minutes and you didn't do it, stop and ask.
+## 1. Find it and make it safe (you, 3 minutes, before the clock starts)
 
-## 2. Make it safe
+1. If the folder isn't clear, ask once with `AskUserQuestion`: "Which project folder should I continue?", header `Project`, with up to four of the newest folders in `3d-models` as options. The user can type another path.
+2. Read `job.md` and `spec.md`. If there is no `job.md`, make one and say what is unknown.
+3. Look for running work with `blender_job.py status`, the process IDs in `job.md`, and the open Blender. Leave a running render alone. Treat an open scene as unsaved work. If files changed in the last few minutes and you didn't do it, another session is working there. Ask before going on.
+4. Copy `job.md`, `analysis.md` and `spec.md` to `work/before-update-<date>/`. Older files stay where they are. New work gets new version numbers.
+5. If the folder is synced online, copy the whole project to `3d-models` in the home folder, compare the number and size of files, open the newest `.blend` from the copy, and continue there. The old folder stays as it is. If something is still running there, wait for it.
+6. Make the folders that are missing (see [full-team.md](full-team.md)). If photos and videos are elsewhere, copy them into `refs`.
+7. Which choices are missing? Ask only those, with the matching question from [intake.md](intake.md), word for word. An older project usually lacks the build team and the test team.
 
-- Copy `job.md`, `analysis.md` and `spec.md` to `work/before-update-<date>/`. Leave every older file where it is. New work gets new numbers.
-- Check whether the folder is synced (see "Where files go" in [intake.md](intake.md)). If it is, offer to **copy** it to a local folder. Wait until nothing is running, copy, compare the number and size of files, open the newest `.blend` from the copy, and go on there. Note both places in `job.md`. The old folder stays as it is.
-- Moving can break links from a `.blend` to its pictures. Check for missing files after opening the copy.
-- Run the self-test in [helpers.md](helpers.md) if this computer hasn't passed it yet.
+## 2. Take stock (4 agents in one message, 5 minutes)
 
-## 3. Decide what is still valid
+Each opens the files and decides by looking, because a note that says "done" isn't enough. Each writes `analysis/resume-<topic>.md` with one line per item: **keep**, **correct** or **redo**, and why. In Solo you do this yourself.
 
-Open and look. A note that says "done" isn't enough. Give each item one of three marks and the reason.
+> Look at `<topic>` in `<project>`, from earlier work. Read `<skill>/references/resume.md`, section 2. Open each file, compare it with the photos, and mark it keep, correct or redo with a reason. When in doubt between redo and correct, correct. Change nothing.
 
-| Item | Keep it if | Otherwise |
-|---|---|---|
-| Choices and answers | They are written down | Ask only for what is missing and matters now |
-| Photos and videos | They open at full size | Ask once for the damaged ones |
-| Video review | A complete index of the same clip exists | Make the index now. It is quick, and older reviews used a few evenly spaced frames that can miss short looks |
-| "Missing" surfaces | They pass the four conditions in [fast-workflow.md](fast-workflow.md) | Set them back to `not found yet` and search again before asking the user |
-| Sizes | Each has a state under the new rules | Reuse the marks and tape lengths, run the sizing step, and give each a state. Don't carry over one accuracy figure for the whole object |
-| Cameras | The marks, photos and crops behind them are known | Solve again from the same photos |
-| Rough model | It agrees with the new sizes and the matched views | Correct the values that are off. Don't build it again |
-| Finished parts | They open, pass the mesh check, and fit the new sizes | Return only the parts a changed size touches. Scale or edit before you rebuild |
-| Materials and light | The shape and cameras they were matched with still hold | Check them again after the shape is final |
-| Renders | Made from the version you are keeping, and complete | Render again at the end |
-| Reviews and judging | They name the exact version you are keeping | Keep them as history. They don't count for a newer version |
-| Unfinished job | Its input hasn't changed | Start it again as a new job. Finished frames are used if model and settings are the same |
+| Agent | Looks at | Keep it if | Otherwise |
+|---|---|---|---|
+| References | Photos, videos, video review, surfaces noted as missing | They open at full size, and every frame of each clip was compared | Index the clips now. Set "missing" back to "not found yet" and search again |
+| Sizes | Tapes, marks, cameras, sizes | The photos and crops behind them are known | Reuse marks and tapes and run the sizing step. One accuracy figure for the whole object isn't carried over |
+| Model | Rough model, parts, joints | They open, pass the mesh check and fit the photos | Correct the values that are off. Rebuild a part only if correcting would take longer |
+| Look | Materials, textures, light, renders, reviews | Made with the version that is being kept | Check materials again after the shape is final. Render again at the end. Old test results are history and don't count for a newer version |
 
-A size that moves by less than its own range is no reason to change a good part.
+## 3. Start the clock at the right stage
 
-If the sizing step can't run because there are too few marks, photos or tapes, keep the model, call the sizes `estimated` or `not established`, and add what is missing to the one request. Work on what doesn't depend on it.
+Pick the first stage that isn't complete:
 
-Older projects may have claims in `work/locks/render` without an `owner.json`. Remove one only after checking that its Blender process is gone.
+| What exists | Command |
+|---|---|
+| Only photos, or no usable rough model | `start --resume-at study`, and give each wave 1 agent the earlier files to build on |
+| A usable rough model | `start --resume-at gate` |
+| Rough model and some finished parts | `start --resume-at build` |
+| All parts, not joined or not checked | `start --resume-at join` |
+| A joined model that only needs realism and renders | `start --resume-at join` as well, because the joined model must pass the gate first |
 
-## 4. Write it down and tell the user
+The clock then begins at the last minute of the stage before, so less time is left in all: 33 minutes from `build`, for example. Earlier waves count as done. **The scale gate never does.** Send the Gate agent for the current model first and run `project.py gate`, with the same exact limits: 1% overall, 2% for main features, 1% for the second length.
+
+Then send agents only for what failed or was marked correct or redo, all in one message. A part that passes and is marked keep isn't touched. A size that moves by less than its limit is no reason to change a good part.
+
+An old claim in `work/locks/render` without an `owner.json` may be removed only after checking that its Blender process is gone.
+
+## 4. Write it down
 
 Add to `job.md`:
 
 ```text
-## Moved to the fast workflow, <date>
-Kept: ...            Checked again: ...            To redo, and why: ...
-Original folder: ... Working folder: ...
-Current good version: ...
-Next step: ...
+## Continued with the fixed rules, <date>
+Kept: ...        To correct: ...        To redo, and why: ...
+Original folder: ...        Working folder: ...
+Current good version: ...        Resumed at stage: ...
 ```
 
-Then tell the user in a few lines what was kept, what is checked again and why, and what happens next. Ask only about real conflicts, together in one message.
-
-## 5. Go on
-
-Start at the first stage in [fast-workflow.md](fast-workflow.md) that isn't complete. For a project with a finished rough model that is usually the sizing gate and the matched-view review, and then only the parts that fail. Furniture also needs [furniture.md](furniture.md).
-
-Times before the move and after it aren't comparable with a fresh run. Note them separately.
+Tell the user in at most 60 words what is kept, what is corrected, and at which stage the work goes on. Then carry on with the step in `SKILL.md` that belongs to that stage.

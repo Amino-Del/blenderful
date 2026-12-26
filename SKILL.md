@@ -6,130 +6,117 @@ argument-hint: "[object] [photo and video paths] | resume [project folder]"
 
 # Model
 
-Turn references of a real object into a detailed Blender model, and into whatever pictures, video or files the user wants from it.
+You are the **director**. Agents study, measure, build, texture, test and fix. You ask the questions, send the agents out, decide, join the finished parts, start the final render and deliver.
 
 User's request: $ARGUMENTS
 
-Blender, its MCP connection and ffmpeg do the work, with a few small helper scripts in `scripts/`. Commands in the reference files are examples: adapt them to the computer, system and shell in use, and check the result instead of assuming success. Detect paths, graphics card, memory and versions on each computer. Never copy them from an example. Parts of this skill were tested on Windows. The helper scripts and everything on macOS are untested, so say so if it matters.
+These rules are fixed. Don't reword, reorder, skip, merge, soften or replace them, and don't add your own suggestions. If a rule can't be followed, say which one and why in one sentence, then use the fallback written next to it.
 
-## Routing
+## Ten hard rules
 
-- **Continuing earlier work,** or the project folder already has files: read [references/resume.md](references/resume.md) first and go on from the first unfinished stage. Never restart valid work or ask the opening questions again.
-- **New object:** follow the steps below.
-- **Comparing speed or quality** with an earlier run: also read [references/benchmark.md](references/benchmark.md).
+1. **Ask with `AskUserQuestion` only.** Copy the calls in [references/intake.md](references/intake.md) word for word. If the tool isn't loaded, load it with `ToolSearch`, query `select:AskUserQuestion`. Never type the questions as text. Never add "my pick", "recommended" or an opinion.
+2. **No walls of text.** Before delivery, no message is longer than 60 words. No lists of instructions in chat.
+3. **References come first.** Make the folder, open it, and ask with questions where the photos are and whether the video is uploaded. Nothing is studied or built until `project.py start` accepts them.
+4. **Agents go out at once.** Your first action after `start` is one message with every wave 1 `Agent` call in it. If that tool isn't loaded, load it with `ToolSearch`, query `select:Agent,SendMessage`, during call 2. Don't open a photo, index a video or write a script first.
+5. **You don't do agents' work.** In Full team and Lead with helpers you never study photos, place marks, model parts, make textures or fix faults yourself. An agent that fails is replaced by another agent.
+6. **The scale gate is exact.** Overall sizes within 1%. Every main feature within 2% of the object's longest side. A second measured length within 1%. `project.py gate` calculates it and says PASS or FAIL. No detail on a part that hasn't passed, and no way around it.
+7. **45 minutes is the hard stop,** counted from `start` to delivery. Aim for 30. Every stage has a last minute. When it comes, take the newest complete files and go on.
+8. **Realism is never what gets cut.** The result must look like a photo of the real thing. If time is short, cut in the order given in [references/schedule.md](references/schedule.md).
+9. **One chat, one new folder.** Never start or suggest a second session. Every new object gets its own new project folder. Notes about the job go there and never in this skill's folder.
+10. **Safety.** Never install anything without a yes. Never clear or replace an open Blender scene you didn't make. Never change the user's originals. Stop only processes you started, by ID.
 
-## Order of work
+## Built-in tools to use
 
-1. Identify the object
-2. Check the computer, then ask everything in one opening message
-3. Open and index the references
-4. Analyze
-5. Size and rough model, at the same time
-6. Build parts, join, and review against the photos
-7. Materials, light and the main results
-8. Extras: judging, second versions, more results
+| For | Tool |
+|---|---|
+| Every question | `AskUserQuestion` |
+| Study, building, textures, light, tests, fixes | `Agent`, in the background, many in one message |
+| A returned part, or a second task for the same agent | `SendMessage` |
+| Progress | The task list, one line for each stage and agent |
+| Renders and checks | A background command. You are told when it ends, so don't poll |
+| Showing a picture | `SendUserFile`, if there is one, or the file's path |
 
-[references/fast-workflow.md](references/fast-workflow.md) says what runs at the same time and what must pass before the next step. Read it after the opening message. Quality comes before speed. Don't promise a finishing time.
+## What to read
 
-Skip any question the user has already answered. If they say "you choose", choose, and tell them what you chose.
+Read this file, `intake.md`, `schedule.md` and [references/briefs.md](references/briefs.md). Of the others, read only these parts before wave 1 is out: "This computer" in `checks.md`, "Which Python" and "Project steps" in `helpers.md`, and the matching type in [references/presets.md](references/presets.md) for the shot list. Each brief tells its agent which other file to read, so you don't have to.
 
-Keep `job.md` in the project folder from the first answer on: what the user wants in their own words, their choices, preset, reference list, axes and units, sizes with their state, unclear items, current good version, running jobs, reviews and judge results, light and color records, stage times, next step. A fresh session should be able to continue from it alone. Read it first after any gap.
+`<skill>` is the folder with this file. How to find `<python>` and `<blender>` is in [references/helpers.md](references/helpers.md), "Which Python".
 
-Send the user a short update at each milestone and before any long wait. If nothing is running, say so or carry on. A silent hour looks like a crash.
+## Step 0: what kind of request
 
-## Safety, always
+| Request | Do this |
+|---|---|
+| Empty, or names neither an object nor work to continue | Reply with exactly `What would you like to model?` and stop |
+| Continue or resume earlier work, or a project folder is named | Follow [references/resume.md](references/resume.md). Never restart valid work |
+| A new object | Steps 1 to 8 |
 
-- **Never install anything without a yes.** Say what it is, the version, size and official source. Follow [references/install.md](references/install.md), or [references/renderers.md](references/renderers.md) for V-Ray and other engines. After the yes, do the work for them, in plain words, and leave them only the clicks and passwords that must be theirs.
-- **Protect the open scene.** If Blender holds anything beyond the default camera, cube and light, treat it as unsaved work, even if Blender reports no unsaved changes, because scenes made by code don't set that flag. Ask whether to save it and where. A file path you don't recognize may mean another Claude session is using Blender. Never clear or replace it without a yes. If they want it left open, stop using the connector until they have saved and closed it. The MCP can only reach that one Blender.
-- **Originals are read-only.** Work on copies of photos, videos and older versions. Delete only files you made.
-- **Stop only processes you started,** by their ID, never by name.
+## Step 1: ask, in this order
 
-## 1. Identify the object
+1. In one message: start the computer check in the background, and send **call 1**.
+2. Send **call 2** right after the answer. No text between them.
+3. Read the check. If something is missing, send the **install call**. If Blender, ffmpeg or the connector is refused, stop there.
+4. Run `project.py new`. It makes the project folder and opens its `refs` folder on the screen.
+5. Send **call 3**: where the photos are, whether the video is uploaded, measurements, and one more question if it applies.
+6. Run `project.py start` with `--photos` and `--video` for what they said is there. If files are missing, the clock doesn't start: send only that question again.
 
-If the request above is empty, or names neither an object nor work to continue, reply with exactly this and stop:
+The computer check is the table in [references/checks.md](references/checks.md), "This computer", without its two test renders. The Studio agent does those. If the chosen renderer fails, [references/renderers.md](references/renderers.md) says which one is used instead. For any renderer but Cycles, have an agent read that file during call 2.
 
-> What would you like to model?
+## Step 2: wave 1, study and rough model (minute 0 to 9)
 
-## 2. Check the computer and ask once
+Send all Agent calls in **one message**, each with `run_in_background: true`, using the briefs word for word:
 
-Work through "This computer" in [references/checks.md](references/checks.md) without changing anything: Blender, a real MCP call, ffmpeg, graphics card, disk space. Then send **one** opening message as described in [references/intake.md](references/intake.md). It holds every question: version, changes, result, setting, working style, judging, renderer, computer load and folder. It also says what photos, video and measurements to send, and asks for the yes to install what is missing.
+- **Full team: 8 agents.** Video, Outside, Hidden, Sizes, Materials, Details, Studio, Rough.
+- **Lead with helpers: 4 agents.** Video + Hidden, Sizes, Materials + Studio, Outside + Rough.
+- **Solo:** no agents. Follow the same order yourself. The 45 minutes don't apply.
 
-- One-to-one copies wear and marks. **Cleaned up never means simplified:** it keeps every part and every detail and leaves out only wear, dirt and production flaws.
-- The user picks the working style and the judging. Don't choose for them unless they ask you to, and don't promise that more agents are better or faster.
-- There is no default video, and no default purpose. Everything can be answered with something that isn't listed.
-- Files go in `3d-models/<object>/` in a local folder that isn't synced, not in OneDrive or iCloud. Say where.
+Then run `project.py wave --number 1 --agents <how many>`. It refuses a number that is too small. Make a task list with one line for each stage and agent. While they work, set up `spec.md`. Don't study.
 
-If something needed is missing and they say no to installing it, or something else is broken, explain how to fix it, stop and wait. Don't start building.
+## Step 3: agree and pass the scale gate (minute 9 to 12)
 
-**A renderer that fails is the exception.** Switch automatically to the next one that passes a test frame, following "automatic fallback" in [references/renderers.md](references/renderers.md), and tell the user what failed, what you switched to and what changes. The same goes for a failure later in the job.
+1. Join the reports into `spec.md`: parts and owners, sizes, joints, materials, light, details, guesses. Each part gets one owner.
+2. Run `project.py stage gate` and send the **Gate** agent. It measures the rough model, compares it with the photos and writes `work/gate.json`.
+3. Run `project.py gate`. Parts that pass start wave 2 at once. Parts that fail are corrected by the Rough agent, measured again and gated again, until they pass.
+4. Send **one** short request for a missing photo only if a main side can't be seen at all. Don't wait for the answer. Use a labeled guess until it comes.
 
-## 3. Open and index the references
+## Step 4: wave 2, build (minute 12 to 22)
 
-The opening message already asked for what the closest preset in [references/presets.md](references/presets.md) lists. For furniture, [references/furniture.md](references/furniture.md) adds to it. Ask for references for anything else the model must do, such as a button press or a light.
+One message again, one **Builder** for each part or group of small parts, all in the background:
 
-When files arrive, open every photo and check every video as described in [references/checks.md](references/checks.md), "Reference files". Index each video completely with `video_index.py`, look at every sheet, and give each surface a state. Collect everything damaged, weak or missing into one request, and carry on with what doesn't need it. With no references, use the "No references" preset and say the result will be a plausible version, not a copy.
+- **Full team: 9 agents.** 6 builders, Texture, Light, and Pairs.
+- **Lead with helpers: 4 agents.** 3 builders, one of whom also makes the materials and one the light, and Pairs.
+- Leave out Pairs if they picked no test team.
 
-Repeat the plan back in two or three sentences: version, changes, results. Ask about anything that conflicts, such as a one-to-one copy with a new color.
+Run `project.py wave --number 2 --agents <how many>`. `schedule.md` says how many Blenders this computer's memory allows. As each part arrives, have Outside, Hidden or Details review it, by continuing that agent. Don't wait for the other parts.
 
-## 4. Analyze all references together
+## Step 5: join (minute 22 to 25)
 
-Look at every photo and at still frames from every video before deciding anything, because one angle often corrects another. You see video as separate frames and can't hear it, so search full-size frames around fast movement. Write `analysis.md`:
+This part is yours. Run `project.py stage join`. Append the accepted parts as shown in [references/full-team.md](references/full-team.md), apply the shared materials and light, run the mesh and movement checks, and save `joined/v01.blend`. Then continue the Gate agent to measure the joined model, and run `project.py gate`. It must pass here too. The Pairs agent starts its renders at the same time.
 
-- **Do they agree?** Flag any photo that is mirrored (backwards text), rotated, or shows a different object or state. Ask which one wins. Check that lids, wheels and other moving parts stand in the same position in every photo. If not, note the position for each one.
-- **Each side:** front, back, left, right, top, bottom, and inside if it opens.
-- **Dimensions** in mm, each with its own state: *checked*, *estimated ±x%* or *not established*, as defined in `fast-workflow.md`. Never one accuracy figure for the whole model.
-- **Materials:** color, finish, texture, how highlights behave. A photo's color includes the room light. Note any surface whose real color is known.
-- **Light in each photo:** where the highlights and shadows say it comes from.
-- **Text and markings:** exact wording, position, size, and whether printed, engraved or raised.
-- **Motion:** pivot, axis, angle, timing, and what moves with what.
-- **Not clearly shown:** everything the references miss, blur or contradict.
+## Step 6: realism (minute 25 to 35)
 
-Show the user that last list. Ask for another photo if a gap is prominent. Otherwise state the assumption and continue. Never invent wording, serial numbers or logos.
+Run the test team the user picked, exactly as fixed in [references/judging.md](references/judging.md): one round, blind pairs, fixers, one final check. If they picked None, continue Outside, Hidden and Details with the **Realism review** brief, and let the builders fix what they find.
 
-## 5. Size and rough model
+## Step 7: final render (minute 35 to 42)
 
-Read [references/modeling.md](references/modeling.md) to choose a method for each part, [references/blender-notes.md](references/blender-notes.md) before writing Blender code, and [references/modes.md](references/modes.md) for how to split the work. In Full team, also read [references/full-team.md](references/full-team.md).
+Run `project.py fit` with the time of one test frame. It returns the settings that fit in the time left. Freeze the file and render with `blender_job.py`, as in [references/helpers.md](references/helpers.md).
 
-- Work out real sizes with `size_check.py` **while** the rough model is built from the tape lengths. Keep sizes as named values, so a correction changes one number.
-- Real size in meters, front facing -Y, resting on z = 0, every part in a collection named `Model`, clear object names.
-- **Gate:** no detail on a part until its sizes are `checked` or `estimated`, the rough-model table in `modeling.md` passes, and the matched-view review found no serious fault.
+## Step 8: check and deliver (minute 42 to 45)
 
-## 6. Build parts, join and review
+Continue the Video agent with the **Delivery** brief. Then show the results and finish with at most 150 words:
 
-- Use the Blender MCP for modeling, inspection and quick views, and background Blender through `blender_job.py` for heavy or separate work. One heavy job at a time, unless a measurement on this computer allows more.
-- Run the mesh check on each finished part and the movement sweep on anything that moves.
-- Then edge rounding, seams and openings, small features.
-- **Changes:** build only the ones agreed, and list them in `job.md` so nobody corrects them back.
-- Save a numbered version after each stage. Change one thing at a time, compare with the last good version, and go back if it got worse.
-- After joining, repeat the scale check and the matched-view review with someone who didn't build it. In Solo, do it yourself and say it wasn't independent.
+- the files, with full paths
+- scale gate result, and which sizes are measured or estimated
+- test result, with its counts
+- what was guessed, and what still looks off
+- time used, how many agents worked, and anything that was cut
 
-## 7. Materials, light and the main results
+Never call the model exact or indistinguishable from the real thing. If the scale gate hasn't passed or the time ran out, say that first.
 
-Materials, text and wear come now. To match a photo's light and colors, follow [references/light-matching.md](references/light-matching.md), then do the matched comparison in [references/judging.md](references/judging.md) and fix what it finds. A cleaned-up version keeps slight unevenness in the surface and gloss, or it looks computer-made.
+## If something breaks
 
-Make the results the user chose, as described in [references/outputs.md](references/outputs.md).
-
-1. Use the renderer they picked. The studio and commands in this skill are for Cycles, and [references/renderers.md](references/renderers.md) says what changes for others.
-2. Build the setting they picked. [references/studio.md](references/studio.md) has the plain studio, camera angles and camera paths. For a setting like their photos, use `light-matching.md`.
-3. Render a quick, small version of each result and show it. Check that every promised side, detail and movement appears and nothing is cut off.
-4. Time a few final-quality frames, tell the user the estimated wait, then render in the background, if the renderer's license allows it.
-5. Follow the render and delivery lists in [references/checks.md](references/checks.md). "Finished" messages have been wrong before, so check the files.
-
-## 8. Extras
-
-Judging, a second version, more videos and exports come after the main model has passed, unless one of them is the main result. Everything the user chose still gets made. For **Both**, save the one-to-one model and clean a copy.
-
-If they chose judging, run the team and methods they picked in [references/judging.md](references/judging.md). After any fix, look again: a change made after the last check is untested, so say so in the report. Agreed changes and removed wear are not faults.
-
-Finish with the full paths of the `.blend` and every result, what matches the references, the state of each main size, which changes were made, which renderer was used and any switch, what was guessed or still looks off, and review and judge results with their limits. Don't call the model exact or indistinguishable from the real thing. Say what was checked.
-
-## Scripts and code
-
-[references/helpers.md](references/helpers.md) explains the scripts: `video_index.py`, `size_check.py`, `matched_views.py`, `blender_job.py` and `self_test.py`. Run the self-test once on each computer. If one fails, use the written steps there instead, and tell the user.
-
-Modeling through the MCP always involves some Python. Beyond that and the helper scripts, prefer a plain command or a direct look. If a task needs another calculation or long loop:
-
-- tell the user in one sentence what it does and why
-- save it in the project's `work` folder so they can read it
-- use only Blender's own Python, with no downloads, installs or network access
-- never have it delete or change anything outside the project folder
+- **A helper script fails:** don't debug it during a job. Use the "Instead" steps in `helpers.md` at once.
+- **An agent is late or fails:** at its last minute, use its newest complete file or send a replacement. Never take over its work.
+- **An agent is refused permission:** tell the user in one sentence which program needs to be allowed. When they have allowed it, send the agent again. Don't do its work meanwhile.
+- **Agents aren't available at all:** say so and ask with `AskUserQuestion`: continue in Solo without the time limit, or stop.
+- **The connector stops:** carry on with background Blender on the last saved file.
+- **The conversation was shortened, or there was a break:** read `job.md`, then run `project.py check`. It says which stage you are in and what to do now.

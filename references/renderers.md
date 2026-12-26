@@ -62,7 +62,7 @@ A crash ends Blender itself, so then start it again with the next pair. For V-Ra
 - Go back to the Cycles version of the model. A file converted for V-Ray has V-Ray materials that others can't use. Keep the converted file.
 - Check light, colors and background again in the new renderer.
 - Never mix renderers in one video or one set of pictures. Render finished ones again, and keep the old files in their own folder.
-- Judging results from the old renderer no longer count. Say so, and use a remaining round for the new pictures.
+- Judging results from the old renderer no longer count. Say so in the report. If the test hasn't run yet, use the new renderer's pictures for it.
 - Work out the new waiting time. If it is much longer, such as on the processor, give the estimate and offer a smaller size or fewer frames, but keep going meanwhile.
 - Write the switch, the reason and the error text in `job.md`, and repeat it in the final report.
 
@@ -167,7 +167,7 @@ Build, check and match colors in Cycles as usual. Then:
 
 **Matching a photo's light:** the calculation in [light-matching.md](light-matching.md) is written for Cycles. Solve it there, convert, then compare with the photo again. As an idea to try, V-Ray's Light Select channel gives one picture per light, which is what the calculation needs.
 
-**Judging:** show judges the V-Ray pictures if those are the final result. A pass in Cycles says nothing about them.
+**Realism test:** show the testers the V-Ray pictures if those are the final result. A pass in Cycles says nothing about them.
 
 ## V-Ray: final renders
 

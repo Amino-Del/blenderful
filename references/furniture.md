@@ -1,8 +1,8 @@
 # Furniture
 
-Read this only for chairs, tables, shelves, beds and the like. It adds to the **Large** preset in [presets.md](presets.md), and nothing here applies to other objects.
+The Outside agent and the builders read this for chairs, tables, shelves, beds and the like. It adds to the **Large** preset in [presets.md](presets.md), and nothing here applies to other objects.
 
-## Ask for
+## Shot list for `WHAT TO PUT HERE.txt`
 
 - Six to nine full photos from all around, at about seat or table height and from a little above. Same phone lens for all, no zoom, no crop. Step back instead of using the wide lens.
 - One photo straight down, one of the underside and one of the back. Tip light furniture over, or hold the phone below the seat.
@@ -23,6 +23,8 @@ Use corners and joints you can find again: the corner of a seat, where a stretch
 
 ## Build
 
+The parts for separate builders are usually: seat, front legs with their stretchers, back legs or posts, back rails and spindles, arms, and joints with hardware. Legs that are turned the same way are one job.
+
 1. Rough model: seat, legs, back and rails as plain solids from the tape lengths. Leg angle first, because it moves every joint.
 2. Then thickness and taper of each part, joints, edge rounding, and only then grain, wear and hardware.
 3. Wood grain runs along each part and shows end grain on cut ends. Two parts never have the same grain. Shift the texture for each.
@@ -30,4 +32,4 @@ Use corners and joints you can find again: the corner of a seat, where a stretch
 
 ## Check
 
-All feet touch the floor, or the wobble is real. No part floats or runs through another except at a joint. Seat height, overall height, width and depth have a state from the sizing step. Look at the underside and the back as carefully as the front.
+All feet touch the floor, or the wobble is real. No part floats or runs through another except at a joint. Seat height, overall height, width and depth pass the scale gate. Look at the underside and the back as carefully as the front.
